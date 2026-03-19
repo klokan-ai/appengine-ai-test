@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1>Hello World from App Engine!</h1>
+    
+    {% if user %}
+        <p>Welcome, <strong>{{ user.name }}</strong> ({{ user.email }})!</p>
+        <div style="margin-top: 2rem;">
+            <p>Ready to try a background task?</p>
+            <form action="/tasks/create" method="POST">
+                <button type="submit" class="btn btn-primary">Trigger Cloud Task</button>
+            </form>
+        </div>
+    {% else %}
+        <p>This is a clean, SCSS-powered Flask app running on Google App Engine.</p>
+        <p>To access Datastore and Cloud Task features, please sign in with Google.</p>
+        <div style="margin-top: 2rem;">
+            <a href="/login" class="btn btn-primary">Sign in with Google</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if recent_tasks %}
+<div class="card">
+    <h3>Recent Activity (from Datastore)</h3>
+    <ul>
+        {% for task in recent_tasks %}
+            <li>{{ task.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}: {{ task.status }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

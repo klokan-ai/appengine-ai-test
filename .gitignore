@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Google Cloud
+client_secret.json
+service-account-key.json
+.gcloud/
+
+# OS
+.DS_Store
+
+# Static
+app/static/css/main.css
