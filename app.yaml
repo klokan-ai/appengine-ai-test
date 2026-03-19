@@ -6,9 +6,9 @@ entrypoint: gunicorn -b :$PORT main:app
 
 env_variables:
   # The secret key for Flask sessions.
-  FLASK_SECRET_KEY: "dev-secret-key"
+  FLASK_SECRET_KEY: "change-me-in-production"
   # Replace these with your Google Cloud Project settings.
-  GOOGLE_CLOUD_PROJECT: "test-project"
+  GOOGLE_CLOUD_PROJECT: "your-project-id"
   # For Cloud Tasks, the queue and location.
   CLOUD_TASKS_QUEUE: "default"
   CLOUD_TASKS_LOCATION: "us-central1"
