@@ -4,6 +4,7 @@ from google.cloud import tasks_v2
 from flask import Blueprint, request, jsonify, url_for
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
+from app import csrf
 
 tasks_bp = Blueprint('tasks', __name__)
 
@@ -47,6 +48,7 @@ def create_task():
     return jsonify({"status": "success", "task_id": response.name})
 
 @tasks_bp.route("/tasks/worker", methods=["POST"])
+@csrf.exempt
 def worker():
     # This route is called by the Cloud Tasks worker.
     data = request.get_json(silent=True) or {}
