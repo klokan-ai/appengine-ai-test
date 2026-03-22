@@ -1,5 +1,6 @@
 import os
 from flask import Flask, session, render_template
+from app.extensions import csrf
 from app.auth.google_auth import auth_bp
 from app.tasks.worker import tasks_bp
 from app.models.user import get_recent_tasks
@@ -9,6 +10,7 @@ def create_app():
     
     # Configuration
     app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key")
+    csrf.init_app(app)
     
     # Blueprints
     app.register_blueprint(auth_bp)
