@@ -1,7 +1,8 @@
 import os
 import json
 from google.cloud import tasks_v2
-from flask import Blueprint, request, jsonify, url_for
+from flask import Blueprint, request, jsonify, url_for, abort
+from app.extensions import csrf
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
 
@@ -47,8 +48,13 @@ def create_task():
     return jsonify({"status": "success", "task_id": response.name})
 
 @tasks_bp.route("/tasks/worker", methods=["POST"])
+@csrf.exempt
 def worker():
     # This route is called by the Cloud Tasks worker.
+    # App Engine adds these headers for Cloud Tasks and strips them from external requests.
+    if not request.headers.get('X-Appengine-Queuename'):
+        abort(403)
+
     data = request.get_json(silent=True) or {}
     status = data.get("status", "Task processed")
     
