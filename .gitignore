@@ -12,6 +12,7 @@ service-account-key.json
 
 # OS
 .DS_Store
+*.log
 
 # Static
 app/static/css/main.css
