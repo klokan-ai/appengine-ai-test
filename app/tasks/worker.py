@@ -1,7 +1,7 @@
 import os
 import json
 from google.cloud import tasks_v2
-from flask import Blueprint, request, jsonify, url_for
+from flask import Blueprint, request, jsonify, url_for, session, abort
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
 
@@ -16,6 +16,9 @@ except DefaultCredentialsError:
 
 @tasks_bp.route("/tasks/create", methods=["POST"])
 def create_task():
+    if not session.get("user"):
+        abort(401)  # Unauthorized
+
     if not client:
         log_task("Mock: Task created (no client)")
         return jsonify({"status": "mock_success", "task_id": "mock-task-id"})
@@ -45,6 +48,10 @@ def create_task():
     log_task("Task created: " + response.name)
     
     return jsonify({"status": "success", "task_id": response.name})
+
+def tasks_csrf_exempt(csrf):
+    """Exempts the worker route from CSRF protection."""
+    csrf.exempt(worker)
 
 @tasks_bp.route("/tasks/worker", methods=["POST"])
 def worker():
