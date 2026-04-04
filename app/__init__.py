@@ -1,8 +1,11 @@
 import os
 from flask import Flask, session, render_template
+from flask_wtf.csrf import CSRFProtect
 from app.auth.google_auth import auth_bp
-from app.tasks.worker import tasks_bp
+from app.tasks.worker import tasks_bp, tasks_csrf_exempt
 from app.models.user import get_recent_tasks
+
+csrf = CSRFProtect()
 
 def create_app():
     app = Flask(__name__)
@@ -10,6 +13,10 @@ def create_app():
     # Configuration
     app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key")
     
+    # CSRF Protection
+    csrf.init_app(app)
+    tasks_csrf_exempt(csrf)
+
     # Blueprints
     app.register_blueprint(auth_bp)
     app.register_blueprint(tasks_bp)
