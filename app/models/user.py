@@ -1,4 +1,3 @@
-import os
 from google.cloud import datastore
 import datetime
 from google.auth.exceptions import DefaultCredentialsError
