@@ -9,6 +9,7 @@
         <div style="margin-top: 2rem;">
             <p>Ready to try a background task?</p>
             <form action="/tasks/create" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 <button type="submit" class="btn btn-primary">Trigger Cloud Task</button>
             </form>
         </div>
