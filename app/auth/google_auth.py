@@ -1,6 +1,6 @@
 import os
 import google_auth_oauthlib.flow
-from flask import Blueprint, current_app, redirect, request, session, url_for, flash
+from flask import Blueprint, redirect, request, session, url_for, flash
 import google.oauth2.id_token
 from google.auth.transport import requests
 from app.models.user import update_user
@@ -51,8 +51,11 @@ def callback():
     credentials = flow.credentials
     request_session = requests.Request()
 
+    # Get the Client ID from the flow to verify the audience.
+    client_id = flow.client_config.get('client_id')
+
     id_info = google.oauth2.id_token.verify_oauth2_token(
-        credentials.id_token, request_session)
+        credentials.id_token, request_session, audience=client_id)
 
     # Update or create user in Datastore
     user_info = {
