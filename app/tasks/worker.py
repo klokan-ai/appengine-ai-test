@@ -16,6 +16,10 @@ except DefaultCredentialsError:
 
 @tasks_bp.route("/tasks/create", methods=["POST"])
 def create_task():
+    from flask import session
+    if not session.get("user"):
+        return jsonify({"error": "Unauthorized"}), 401
+
     if not client:
         log_task("Mock: Task created (no client)")
         return jsonify({"status": "mock_success", "task_id": "mock-task-id"})
