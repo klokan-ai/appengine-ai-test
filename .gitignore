@@ -15,3 +15,5 @@ service-account-key.json
 
 # Static
 app/static/css/main.css
+app_output.log
+*.log
