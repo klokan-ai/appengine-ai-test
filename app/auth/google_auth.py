@@ -52,7 +52,7 @@ def callback():
     request_session = requests.Request()
 
     id_info = google.oauth2.id_token.verify_oauth2_token(
-        credentials.id_token, request_session)
+        credentials.id_token, request_session, audience=flow.client_config['client_id'])
 
     # Update or create user in Datastore
     user_info = {
