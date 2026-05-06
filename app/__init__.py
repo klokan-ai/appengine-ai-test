@@ -9,7 +9,12 @@ def create_app():
     
     # Configuration
     app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key")
-    
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=os.environ.get("GAE_ENV") == "production",
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+
     # Blueprints
     app.register_blueprint(auth_bp)
     app.register_blueprint(tasks_bp)
