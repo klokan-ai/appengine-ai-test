@@ -1,0 +1,4 @@
+## 2025-05-15 - Securing Cloud Tasks Endpoints
+**Vulnerability:** The task creation endpoint (`/tasks/create`) lacked session validation, allowing unauthenticated users to trigger background jobs. Additionally, the worker endpoint (`/tasks/worker`) was publicly accessible, allowing potential denial-of-service or unauthorized processing.
+**Learning:** In App Engine projects, it is critical to verify the `session` state for all mutation-performing routes, even if the frontend conditionally hides the triggering elements. For internal endpoints like Cloud Tasks handlers, infrastructure-provided headers like `X-AppEngine-QueueName` serve as a reliable out-of-band authentication mechanism because they are stripped from external requests.
+**Prevention:** Always implement explicit session checks in blueprints that manage user data or actions. For background workers, validate the presence of service-specific headers to ensure internal-only access.
