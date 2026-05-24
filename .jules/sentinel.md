@@ -1,0 +1,4 @@
+## 2025-05-14 - Unprotected Mutation and Worker Endpoints
+**Vulnerability:** The `/tasks/create` endpoint lacked session authentication, and the `/tasks/worker` endpoint lacked origin verification, allowing any user (or anonymous attacker) to trigger and process background tasks.
+**Learning:** Security was partially implemented at the UI level (conditional rendering of buttons) but not enforced at the API/Blueprint level. Internal-facing worker routes were exposed without checking for platform-specific headers (e.g., `X-AppEngine-QueueName`).
+**Prevention:** Always implement backend authentication checks for every route that performs mutations, regardless of UI visibility. For internal service-to-service communication (like Cloud Tasks), verify request headers or use OIDC tokens to ensure the request originates from a trusted source.
