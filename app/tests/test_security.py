@@ -1,0 +1,23 @@
+import unittest
+from app import create_app
+from flask import session
+
+class SecurityTestCase(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app()
+        self.app.config['TESTING'] = True
+        self.client = self.app.test_client()
+
+    def test_create_task_unauthenticated(self):
+        """Test that /tasks/create requires authentication."""
+        response = self.client.post('/tasks/create')
+        # Currently this will likely return 200 (mock_success) because client is None in test env
+        self.assertEqual(response.status_code, 401, "Unauthenticated request should be blocked")
+
+    def test_worker_unauthorized(self):
+        """Test that /tasks/worker requires X-AppEngine-QueueName header."""
+        response = self.client.post('/tasks/worker', json={"status": "test"})
+        self.assertEqual(response.status_code, 401, "Requests without proper Cloud Tasks headers should be blocked")
+
+if __name__ == '__main__':
+    unittest.main()
