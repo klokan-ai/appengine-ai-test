@@ -16,6 +16,10 @@ except DefaultCredentialsError:
 
 @tasks_bp.route("/tasks/create", methods=["POST"])
 def create_task():
+    from flask import session
+    if not session.get("user"):
+        return jsonify({"error": "Unauthorized"}), 401
+
     if not client:
         log_task("Mock: Task created (no client)")
         return jsonify({"status": "mock_success", "task_id": "mock-task-id"})
@@ -49,6 +53,10 @@ def create_task():
 @tasks_bp.route("/tasks/worker", methods=["POST"])
 def worker():
     # This route is called by the Cloud Tasks worker.
+    # Verify the request comes from Cloud Tasks.
+    if not request.headers.get("X-AppEngine-QueueName"):
+        return "Forbidden", 403
+
     data = request.get_json(silent=True) or {}
     status = data.get("status", "Task processed")
     
