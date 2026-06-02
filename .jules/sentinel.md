@@ -1,0 +1,4 @@
+## 2025-05-15 - Authenticated Task Creation and Worker Verification
+**Vulnerability:** The `/tasks/create` endpoint lacked session authentication, allowing any visitor to trigger task creation and Datastore logs, even if the UI hid the button. The `/tasks/worker` endpoint was also exposed to external calls.
+**Learning:** Conditional rendering in templates (Jinja2) is not a substitute for backend authentication. Sensitive mutation routes must explicitly verify the session state. Additionally, internal service endpoints (like Cloud Task workers) should verify request headers (e.g., `X-AppEngine-QueueName`) which are reliably provided and stripped from external requests by the App Engine infrastructure.
+**Prevention:** Always implement session checks in mutation routes. Use App Engine specific headers to gate internal worker endpoints.
