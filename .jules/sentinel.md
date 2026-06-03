@@ -1,0 +1,4 @@
+## 2025-05-22 - Missing Authentication on Mutation and Worker Endpoints
+**Vulnerability:** The `/tasks/create` endpoint was accessible to unauthenticated users, allowing anyone to trigger background tasks. The `/tasks/worker` endpoint was accessible to the public, allowing anyone to spoof task completion or trigger worker logic.
+**Learning:** Front-end visibility (conditional rendering) is not a substitute for back-end authorization. Mutation routes must always verify the session. Callback routes intended for internal services (like Cloud Tasks) must verify request origin headers.
+**Prevention:** Always implement session checks in routes that perform side effects. Use platform-specific headers (like `X-AppEngine-QueueName`) to verify that requests to worker/callback endpoints originate from trusted infrastructure.
