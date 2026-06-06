@@ -1,11 +1,25 @@
 import os
+import functools
 import google_auth_oauthlib.flow
-from flask import Blueprint, current_app, redirect, request, session, url_for, flash
+from flask import Blueprint, current_app, redirect, request, session, url_for, flash, jsonify
 import google.oauth2.id_token
 from google.auth.transport import requests
 from app.models.user import update_user
 
 auth_bp = Blueprint('auth', __name__)
+
+def login_required(f):
+    """
+    Decorator to ensure that a user is logged in before accessing a route.
+    Returns a 401 Unauthorized JSON response if the user is not authenticated.
+    """
+    @functools.wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user' not in session:
+            # Security: Prevent unauthorized access to sensitive endpoints
+            return jsonify({"error": "Unauthorized"}), 401
+        return f(*args, **kwargs)
+    return decorated_function
 
 # This is usually a JSON file you download from the Google Cloud Console.
 CLIENT_SECRETS_FILE = os.environ.get("CLIENT_SECRETS_FILE", "client_secret.json")
