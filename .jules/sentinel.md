@@ -1,0 +1,4 @@
+## 2025-05-14 - [Broken Authentication and Internal Route Exposure]
+**Vulnerability:** The `/tasks/create` endpoint was missing session-based authentication, allowing any user to trigger background tasks. Additionally, the `/tasks/worker` endpoint was publicly accessible, allowing external actors to trigger worker logic.
+**Learning:** Background task endpoints often overlook authentication if they are triggered by frontend forms that are conditionally hidden. Internal worker routes must explicitly verify they are called by the expected internal service (e.g., via App Engine specific headers).
+**Prevention:** Always apply authentication decorators to all endpoints that perform actions. For internal hooks, validate service-specific headers that are stripped from external requests by the infrastructure.
