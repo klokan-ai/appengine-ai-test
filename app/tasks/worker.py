@@ -4,6 +4,7 @@ from google.cloud import tasks_v2
 from flask import Blueprint, request, jsonify, url_for
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
+from app.auth.google_auth import login_required
 
 tasks_bp = Blueprint('tasks', __name__)
 
@@ -15,6 +16,7 @@ except DefaultCredentialsError:
     client = None
 
 @tasks_bp.route("/tasks/create", methods=["POST"])
+@login_required
 def create_task():
     if not client:
         log_task("Mock: Task created (no client)")
