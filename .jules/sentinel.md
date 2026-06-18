@@ -1,0 +1,4 @@
+## 2025-05-14 - [Broken Authentication and Internal Route Exposure]
+**Vulnerability:** The `/tasks/create` endpoint was publicly accessible despite the UI only showing the trigger button to logged-in users. Additionally, the `/tasks/worker` endpoint was exposed to external requests.
+**Learning:** Blueprint-level routes that perform mutations or trigger background processes often lack backend authentication if developers rely solely on UI-level conditional rendering for access control. Furthermore, internal worker routes require explicit header verification to prevent external spoofing.
+**Prevention:** Always use session-based decorators (like `@login_required`) for any route that modifies state, and verify infrastructure-specific headers (like `X-AppEngine-QueueName`) to secure internal-only endpoints.
