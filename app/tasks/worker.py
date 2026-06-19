@@ -4,22 +4,27 @@ from google.cloud import tasks_v2
 from flask import Blueprint, request, jsonify, url_for
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
+from app.auth.google_auth import login_required
 
-tasks_bp = Blueprint('tasks', __name__)
+tasks_bp = Blueprint("tasks", __name__)
 
 # Cloud Tasks Client
 try:
     client = tasks_v2.CloudTasksClient()
 except DefaultCredentialsError:
-    print("Warning: Cloud Tasks client could not be initialized (no credentials). Using None.")
+    print(
+        "Warning: Cloud Tasks client could not be initialized (no credentials). Using None."
+    )
     client = None
 
+
 @tasks_bp.route("/tasks/create", methods=["POST"])
+@login_required
 def create_task():
     if not client:
         log_task("Mock: Task created (no client)")
         return jsonify({"status": "mock_success", "task_id": "mock-task-id"})
-    
+
     project = os.environ.get("GOOGLE_CLOUD_PROJECT")
     queue = os.environ.get("CLOUD_TASKS_QUEUE", "default")
     location = os.environ.get("CLOUD_TASKS_LOCATION", "us-central1")
@@ -28,7 +33,7 @@ def create_task():
     parent = client.queue_path(project, location, queue)
 
     # Construct the request body.
-    url = url_for('tasks.worker', _external=True)
+    url = url_for("tasks.worker", _external=True)
     task = {
         "http_request": {
             "http_method": tasks_v2.HttpMethod.POST,
@@ -40,19 +45,24 @@ def create_task():
 
     # Create the task.
     response = client.create_task(request={"parent": parent, "task": task})
-    
+
     # Log the action in Datastore (initially)
     log_task("Task created: " + response.name)
-    
+
     return jsonify({"status": "success", "task_id": response.name})
+
 
 @tasks_bp.route("/tasks/worker", methods=["POST"])
 def worker():
     # This route is called by the Cloud Tasks worker.
+    # App Engine automatically strips this header if the request comes from outside.
+    if not request.headers.get("X-AppEngine-QueueName"):
+        return "Forbidden: Internal only", 403
+
     data = request.get_json(silent=True) or {}
     status = data.get("status", "Task processed")
-    
+
     # Log the task processing in Datastore
     log_task("Task worker processed: " + status)
-    
+
     return "OK", 200
