@@ -10,14 +10,16 @@ except DefaultCredentialsError:
     client = None
 
 def get_user(email):
-    if not client: return None
+    if not client:
+        return None
     query = client.query(kind='User')
     query.add_filter('email', '=', email)
     results = list(query.fetch(limit=1))
     return results[0] if results else None
 
 def update_user(email, name):
-    if not client: return None
+    if not client:
+        return None
     user = get_user(email)
     if not user:
         key = client.key('User')
@@ -45,7 +47,8 @@ def log_task(status):
     return log_entry
 
 def get_recent_tasks(limit=10):
-    if not client: return []
+    if not client:
+        return []
     query = client.query(kind='TaskLog')
     query.order = ['-timestamp']
     return list(query.fetch(limit=limit))
