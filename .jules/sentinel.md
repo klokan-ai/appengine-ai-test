@@ -1,0 +1,4 @@
+## 2026-06-24 - Task Creation and Worker Authorization
+**Vulnerability:** The `/tasks/create` endpoint was publicly accessible, allowing unauthenticated users to trigger background tasks. The `/tasks/worker` endpoint was also accessible from the public internet, potentially allowing external actors to trigger background processing.
+**Learning:** Even when the frontend conditionally hides UI elements (like a "Trigger Task" button), the backend endpoints must still enforce authentication. For App Engine background workers, the `X-AppEngine-QueueName` header is a reliable way to verify that a request originated from the internal Cloud Tasks service.
+**Prevention:** Always apply session-based authentication decorators to mutation endpoints and verify internal headers for background worker routes.
