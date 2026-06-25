@@ -1,6 +1,7 @@
 import os
 import google_auth_oauthlib.flow
-from flask import Blueprint, current_app, redirect, request, session, url_for, flash
+from functools import wraps
+from flask import Blueprint, redirect, request, session, url_for, flash, jsonify
 import google.oauth2.id_token
 from google.auth.transport import requests
 from app.models.user import update_user
@@ -70,3 +71,15 @@ def callback():
 def logout():
     session.clear()
     return redirect(url_for("index"))
+
+def login_required(f):
+    """
+    Decorator to ensure that a user is logged in before accessing a route.
+    Returns a 401 Unauthorized response if the user is not in the session.
+    """
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if "user" not in session:
+            return jsonify({"error": "Unauthorized", "message": "Authentication required"}), 401
+        return f(*args, **kwargs)
+    return decorated_function
