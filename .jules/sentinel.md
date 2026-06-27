@@ -1,0 +1,4 @@
+## 2025-05-15 - Missing Authentication and Origin Verification in Task Workflows
+**Vulnerability:** The `/tasks/create` endpoint lacked authentication, allowing any user to trigger background tasks. Additionally, the `/tasks/worker` endpoint was exposed to external requests, potentially allowing attackers to trigger internal task processing logic.
+**Learning:** Mutation endpoints and internal worker webhooks must be explicitly protected, even if they are not directly exposed in the UI. For Cloud Tasks workers on App Engine, checking for both `X-AppEngine-QueueName` and `X-CloudTasks-QueueName` headers ensures the request originates from a legitimate task queue as the Google Front End strips these headers from external requests.
+**Prevention:** Always apply authentication decorators to mutation routes and implement header-based origin verification for internal service-to-service communication.
