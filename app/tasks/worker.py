@@ -1,9 +1,10 @@
 import os
 import json
 from google.cloud import tasks_v2
-from flask import Blueprint, request, jsonify, url_for
+from flask import Blueprint, request, jsonify, url_for, abort
 from app.models.user import log_task
 from google.auth.exceptions import DefaultCredentialsError
+from app.auth.google_auth import login_required
 
 tasks_bp = Blueprint('tasks', __name__)
 
@@ -15,6 +16,7 @@ except DefaultCredentialsError:
     client = None
 
 @tasks_bp.route("/tasks/create", methods=["POST"])
+@login_required
 def create_task():
     if not client:
         log_task("Mock: Task created (no client)")
@@ -49,6 +51,11 @@ def create_task():
 @tasks_bp.route("/tasks/worker", methods=["POST"])
 def worker():
     # This route is called by the Cloud Tasks worker.
+    # Security: Verify that the request came from Cloud Tasks.
+    # App Engine automatically strips these headers if they are sent by an external client.
+    if not request.headers.get('X-AppEngine-QueueName'):
+        return abort(403, description="Unauthorized: This endpoint is only for Cloud Tasks workers.")
+
     data = request.get_json(silent=True) or {}
     status = data.get("status", "Task processed")
     
